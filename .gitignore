@@ -1,0 +1,15 @@
+# Only the theme, its dev tooling and the docs are tracked; WordPress core,
+# wp-config.php, uploads and other plugins/themes stay out.
+/*
+!/wp-content/
+/wp-content/*
+!/wp-content/themes/
+/wp-content/themes/*
+!/wp-content/themes/tagalinis/
+!/dev/
+/dev/node_modules/
+/dev/shots/
+!/screenshots/
+!/PLAN.md
+!/README.md
+!/.gitignore
