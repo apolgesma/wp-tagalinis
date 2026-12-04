@@ -1,0 +1,20 @@
+{
+  "name": "tagalinis-dev",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "test": "node tests/run.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "gsap": "^3.15.1",
+    "playwright": "^1.65.2"
+  },
+  "private": true
+}
