@@ -1,6 +1,8 @@
 <?php
 /**
  * 11 — Reviews: one large quote at a time, chosen by name. Without JS, all quotes show.
+ * Each quote's <figure> sits in a plain <div>, which becomes the tab panel: a figure
+ * may not take role="tabpanel".
  *
  * @package TagaLinis
  */
@@ -31,10 +33,12 @@ $tl_reviews = tagalinis_get_reviews();
 
 			<div class="tl-quotes">
 				<?php foreach ( $tl_reviews['items'] as $tl_i => $tl_r ) : ?>
-					<figure class="tl-review" id="tl-review-<?php echo esc_attr( $tl_i ); ?>">
-						<blockquote class="tl-review__quote"><p><?php echo esc_html( $tl_r['quote'] ); ?></p></blockquote>
-						<figcaption class="tl-review__by"><span class="tl-review__name"><?php echo esc_html( $tl_r['name'] ); ?></span> <span class="tl-review__where"><?php echo esc_html( $tl_r['where'] ); ?></span></figcaption>
-					</figure>
+					<div class="tl-review" id="tl-review-<?php echo esc_attr( $tl_i ); ?>">
+						<figure class="tl-review__fig">
+							<blockquote class="tl-review__quote"><p><?php echo esc_html( $tl_r['quote'] ); ?></p></blockquote>
+							<figcaption class="tl-review__by"><span class="tl-review__name"><?php echo esc_html( $tl_r['name'] ); ?></span> <span class="tl-review__where"><?php echo esc_html( $tl_r['where'] ); ?></span></figcaption>
+						</figure>
+					</div>
 				<?php endforeach; ?>
 			</div>
 		</div>

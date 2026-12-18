@@ -12,6 +12,24 @@
 
 	/* ---------- Smooth anchors ---------- */
 	function goTo( target, focus ) {
+		// The scroll story loads on the first interaction. If that interaction is this
+		// click, wait until the story is pinned: pinning changes every offset below it.
+		if ( html.classList.contains( 'tl-booting' ) && ! document.querySelector( '.tl-live' ) ) {
+			let done = false;
+			const resume = () => {
+				if ( ! done ) {
+					done = true;
+					html.classList.remove( 'tl-booting' );
+					goTo( target, focus );
+				}
+			};
+			document.addEventListener( 'tagalinis:story-live', resume, { once: true } );
+			setTimeout( resume, 4000 );
+			return;
+		}
+		// Render every section first (see content-visibility in sections.css) so the
+		// offset below counts real heights, not placeholders.
+		html.classList.add( 'tl-cv-all' );
 		const y = target.getBoundingClientRect().top + window.scrollY - headerH() + 1;
 		window.scrollTo( { top: Math.max( 0, y ), behavior: reduce.matches ? 'auto' : 'smooth' } );
 		if ( focus ) {
@@ -172,6 +190,6 @@
 			}
 		}, { passive: true } );
 		window.addEventListener( 'resize', place );
-		pick();
+		requestAnimationFrame( pick ); // Reads layout: wait for the first frame.
 	}
 }() );

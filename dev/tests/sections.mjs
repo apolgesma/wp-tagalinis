@@ -56,6 +56,13 @@ const scrollTo = (page, sel, extra = 0) => page.evaluate(([s, e]) => {
 }, [sel, extra]);
 const topOf = (page, sel) => page.evaluate((s) => Math.round(document.querySelector(s).getBoundingClientRect().top), sel);
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+// GSAP and the story load on the first interaction (tagalinis_print_interaction_loader);
+// resolves once the story is live, or at once when it stays static.
+const wake = async (page) => {
+	await page.mouse.move(3, 3);
+	await page.waitForFunction(() => !document.documentElement.classList.contains('tl-on') || document.querySelector('.tl-live'), null, { timeout: 10000 });
+	await page.waitForTimeout(400);
+};
 
 async function interactive(label, opts) {
 	const { ctx, page, errors, mobile } = await open(opts);
@@ -66,9 +73,11 @@ async function interactive(label, opts) {
 	check(L('one h1'), (await page.locator('h1').count()) === 1);
 
 	/* --- Navigation --- */
+	// On desktop the nav click is the page's first interaction: it starts the story
+	// loading, and the jump must still land after the story is pinned.
 	if (!mobile) {
 		await page.click('.tl-nav a[href$="#pricing"]');
-		await page.waitForTimeout(1600);
+		await page.waitForTimeout(2400);
 		const t = await topOf(page, '#pricing');
 		check(L('nav link lands section under header'), Math.abs(t - headerH) <= 3, t);
 		check(L('nav active link'), (await page.getAttribute('.tl-nav a[href$="#pricing"]', 'aria-current')) === 'true');
@@ -90,6 +99,7 @@ async function interactive(label, opts) {
 		const t = await topOf(page, '#faq');
 		check(L('menu link lands section'), Math.abs(t - headerH) <= 3, t);
 	}
+	await wake(page);
 
 	/* --- Calculator --- */
 	await scrollTo(page, '#quote');
@@ -270,6 +280,7 @@ async function interactive(label, opts) {
 
 	/* --- Form validation --- */
 	await page.reload({ waitUntil: 'networkidle' });
+	await wake(page);
 	await scrollTo(page, '#book');
 	await page.click('.tl-form button[type="submit"]');
 	await page.waitForTimeout(1200);

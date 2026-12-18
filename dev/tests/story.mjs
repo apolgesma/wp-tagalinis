@@ -44,6 +44,11 @@ const probe = () => {
 };
 
 const settle = (page, ms = 1500) => page.waitForTimeout(ms);
+// GSAP and the story load on the first interaction (tagalinis_print_interaction_loader).
+const wake = async (page) => {
+	await page.mouse.move(3, 3);
+	await page.waitForFunction(() => !document.documentElement.classList.contains('tl-on') || document.querySelector('.tl-live'), null, { timeout: 10000 });
+};
 const atRest = (s) => Math.abs(s.p * s.n - Math.round(s.p * s.n)) < 0.004;
 const inSync = (s) => {
 	const idx = Math.round(s.p * s.n);
@@ -65,6 +70,24 @@ for (const vp of VIEWPORTS) {
 	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 	page.on('pageerror', (e) => errors.push(e.message));
 	await page.goto(url, { waitUntil: 'networkidle' });
+	await settle(page, 600);
+
+	// Before any interaction: no GSAP, the first step over the flat plan.
+	const pre = await page.evaluate(() => {
+		const svg = document.querySelector('.tl-svg').getBoundingClientRect();
+		const h1 = document.querySelector('h1').getBoundingClientRect();
+		return {
+			gsap: !!window.gsap,
+			on: document.documentElement.classList.contains('tl-on'),
+			live: !!document.querySelector('.tl-live'),
+			plan: +getComputedStyle(document.querySelector('.tl-visual')).opacity === 1 && svg.width > 200 && svg.height > 100,
+			h1: h1.width > 100 && h1.bottom <= innerHeight,
+			others: [...document.querySelectorAll('.tl-step')].slice(1).every((el) => getComputedStyle(el).visibility === 'hidden' || getComputedStyle(el).display === 'none'),
+		};
+	});
+	ok(!pre.gsap && pre.on && !pre.live, `story waits for an interaction ${JSON.stringify(pre)}`);
+	ok(pre.plan && pre.h1 && pre.others, `first step and flat plan shown before it ${JSON.stringify(pre)}`);
+	await wake(page);
 	await settle(page, 1800);
 
 	let s = await page.evaluate(probe);
@@ -194,17 +217,19 @@ for (const vp of [VIEWPORTS[0], VIEWPORTS[3]]) {
 	page.on('pageerror', (e) => errors.push(e.message));
 	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 	await page.goto(url, { waitUntil: 'networkidle' });
+	await page.mouse.move(3, 3); // An interaction must not load the story either.
 	await settle(page, 800);
 	const r = await page.evaluate(() => ({
 		on: document.documentElement.classList.contains('tl-on'),
-		triggers: ScrollTrigger.getAll().length,
+		gsap: !!window.gsap,
+		triggers: window.ScrollTrigger ? ScrollTrigger.getAll().length : 0,
 		visible: [...document.querySelectorAll('.tl-step')].every((s) => getComputedStyle(s).visibility === 'visible' && +getComputedStyle(s).opacity === 1),
 		crops: [...document.querySelectorAll('.tl-crop')].filter((c) => c.getBoundingClientRect().height > 100).length,
 		ticks: [...document.querySelectorAll('.tl-task__tick path')].every((p) => getComputedStyle(p).strokeDashoffset === '0px'),
 		overflow: document.documentElement.scrollWidth - innerWidth,
 		viewBox: document.querySelector('.tl-svg').getAttribute('viewBox'),
 	}));
-	ok(!r.on && r.triggers === 0, `no pin, no scroll triggers ${JSON.stringify(r)}`);
+	ok(!r.on && !r.gsap && r.triggers === 0, `no pin, no GSAP, no scroll triggers ${JSON.stringify(r)}`);
 	ok(r.visible && r.crops === 5 && r.ticks && r.viewBox, `all steps, crops and ticks shown ${JSON.stringify(r)}`);
 	ok(r.overflow <= 0, 'no horizontal overflow');
 	ok(errors.length === 0, `no console errors ${JSON.stringify(errors)}`);

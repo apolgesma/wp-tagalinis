@@ -17,7 +17,18 @@
 	line-height: .98;
 }
 
-/* Reveal once (motion only; JS adds .tl-rv before observing) */
+/* Rendering: the sections below the story are only styled and laid out when they near
+   the viewport, so the first load lays out the story, not the whole 2,000-node page.
+   "auto" in contain-intrinsic-size keeps each section's real height once it has been
+   rendered. main.js adds .tl-cv-all before measuring for an anchor jump, so offsets
+   are exact. */
+.tl-quote, .tl-services, .tl-results, .tl-why, .tl-founder, .tl-reviews, .tl-pricing, .tl-faq, .tl-book, .home .tl-footer {
+	content-visibility: auto;
+	contain-intrinsic-size: auto 1100px;
+}
+.tl-cv-all :is(.tl-quote, .tl-services, .tl-results, .tl-why, .tl-founder, .tl-reviews, .tl-pricing, .tl-faq, .tl-book, .tl-footer) { content-visibility: visible; }
+
+/* Reveal once (motion only; JS adds .tl-rv to off-screen blocks) */
 @media (prefers-reduced-motion: no-preference) {
 	.tl-rv { opacity: 0; transform: translateY(14px); }
 	.tl-rv.is-in { opacity: 1; transform: none; transition: opacity .6s var(--tl-ease), transform .7s var(--tl-ease); }
@@ -494,8 +505,11 @@ html:not(.js) .tl-sheet .tl-receipt { opacity: .5; pointer-events: none; }
 .tl-reviews__title { margin-top: 16px; font-size: clamp(28px, 3vw, 40px); font-weight: 650; letter-spacing: -.03em; line-height: 1.05; }
 .tl-reviews__note { margin-top: 18px; }
 .tl-tabs--names { gap: 0; border-top: 1px solid var(--tl-plan); margin-bottom: 40px; }
-.tl-tab--name { display: grid; gap: 6px; justify-items: start; min-width: 168px; padding: 14px 20px 14px 0; border: 0; border-top: 3px solid transparent; margin-top: -2px; text-align: left; color: var(--tl-ink); }
-.tl-tab--name[aria-selected="true"] { border-top-color: var(--tl-ink); }
+/* Unselected names stay fully opaque (dimming them failed contrast on the butter
+   background); the selected one is marked by its rule and the darker name. */
+.tl-tab--name { display: grid; gap: 6px; justify-items: start; min-width: 168px; padding: 14px 20px 14px 0; border: 0; border-top: 3px solid transparent; margin-top: -2px; text-align: left; color: var(--tl-ink-2); opacity: 1; }
+.tl-tab--name:hover { color: var(--tl-ink); }
+.tl-tab--name[aria-selected="true"] { border-top-color: var(--tl-ink); color: var(--tl-ink); }
 .tl-tab__name { font: 600 16px/1 var(--tl-sans); }
 .tl-tab__where { font: 400 11.5px/1.3 var(--tl-mono); color: var(--tl-ink-2); max-width: 22ch; white-space: normal; }
 .tl-quotes { display: grid; gap: 48px; }

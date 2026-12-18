@@ -32,6 +32,8 @@ function add_action( $hook, $cb, $prio = 10 ) {
 function add_filter( $hook, $cb, $prio = 10 ) {
 	add_action( $hook, $cb, $prio );
 }
+function remove_action( $hook, $cb, $prio = 10 ) {}
+function __return_false() { return false; }
 function do_action( $hook ) {
 	if ( empty( $GLOBALS['tl_hooks'][ $hook ] ) ) {
 		return;
@@ -87,6 +89,7 @@ function get_theme_mod( $k, $d = '' ) { return $d; }
 function get_option( $k ) { return ''; }
 function is_front_page() { return $GLOBALS['tl_is_front']; }
 function is_404() { return ! $GLOBALS['tl_is_front']; }
+function is_singular() { return false; }
 function has_custom_logo() { return false; }
 function has_nav_menu( $l ) { return false; }
 function body_class() { echo 'class="' . ( is_front_page() ? 'home' : 'error404' ) . ' tl-static"'; }
@@ -115,6 +118,7 @@ function get_template_part( $slug ) { require get_template_directory() . '/' . $
 /* ---- Assets ---- */
 function wp_enqueue_style( $h, $src ) { $GLOBALS['tl_styles'][ $h ] = $src; }
 function wp_enqueue_script( $h, $src ) { $GLOBALS['tl_scripts'][ $h ] = $src; }
+function wp_dequeue_style( $h ) { unset( $GLOBALS['tl_styles'][ $h ] ); }
 function tl_print_styles() {
 	foreach ( $GLOBALS['tl_styles'] as $h => $src ) {
 		printf( '<link rel="stylesheet" id="%s-css" href="%s">' . "\n", esc_attr( $h ), esc_url( $src ) );
@@ -125,13 +129,17 @@ function wp_head() {
 	add_action( 'wp_head', 'tl_print_styles', 8 );
 	$title = is_front_page() ? 'TagaLinis – Home cleaning in New York, room by room (demo)' : 'Page not found – TagaLinis (demo)';
 	echo '<title>' . esc_html( $title ) . "</title>\n";
-	echo '<meta name="robots" content="noindex, nofollow">' . "\n";
+	// TL_NOINDEX=1 keeps search engines away (the build writes a matching robots.txt).
+	if ( getenv( 'TL_NOINDEX' ) ) {
+		echo '<meta name="robots" content="noindex, nofollow">' . "\n";
+	}
 	do_action( 'wp_head' );
 }
 function wp_footer() {
 	foreach ( $GLOBALS['tl_scripts'] as $h => $src ) {
 		printf( '<script src="%s" id="%s-js" defer></script>' . "\n", esc_url( $src ), esc_attr( $h ) );
 	}
+	do_action( 'wp_footer' );
 }
 
 require get_template_directory() . '/functions.php';

@@ -334,7 +334,7 @@ html.tl-on .tl-stage::after {
 	mix-blend-mode: multiply;
 }
 html.tl-on .tl-visual { position: absolute; inset: 0; align-self: auto; opacity: 0; }
-html.tl-on .tl-story.tl-live .tl-visual { opacity: 1; }
+html.tl-on .tl-story.tl-live .tl-visual { opacity: 1; transition: opacity .45s var(--tl-ease); }
 html.tl-on .tl-svg { width: 100%; height: 100%; }
 html.tl-on .tl-walls-static { display: none; }
 html.tl-on .tl-people,
@@ -400,6 +400,23 @@ html.tl-on .tl-copy {
 html.tl-on .tl-step { grid-area: 1 / 1; align-self: start; display: block; padding: 0; border: 0; }
 html.tl-on .tl-step:not(:first-child) { visibility: hidden; }
 html.tl-on .tl-story.tl-live .tl-step:not(:first-child) { visibility: inherit; }
+
+/* Before story.js takes over. It loads on the visitor's first interaction (see
+   tagalinis_print_interaction_loader), so until then the stage shows the first step
+   over the flat plan, fitted in the camera frame. On the first interaction the plan
+   fades out (.tl-booting) and the live cutaway fades in. */
+html.tl-on .tl-story:not(.tl-live) .tl-visual { opacity: 1; transition: opacity .2s; }
+html.tl-on.tl-booting .tl-story:not(.tl-live) .tl-visual { opacity: 0; }
+html.tl-on .tl-story:not(.tl-live) .tl-svg {
+	position: absolute;
+	left: calc(var(--tl-wl) + var(--tl-pad));
+	top: calc(var(--tl-wt) + var(--tl-pad));
+	width: calc(100% - var(--tl-wl) - var(--tl-wr) - 2 * var(--tl-pad));
+	height: calc(100% - var(--tl-wt) - var(--tl-wb) - 2 * var(--tl-pad));
+}
+html.tl-on .tl-story:not(.tl-live) .tl-walls-static,
+html.tl-on .tl-story:not(.tl-live) .tl-keys-plan { display: inline; }
+html.tl-on .tl-story:not(.tl-live) :is(.tl-people, .tl-overlay, .tl-walls-live) { display: none; }
 
 /* Walls (drawn by story.js) */
 .tl-wl-top { fill: var(--tl-ink); }
@@ -599,6 +616,11 @@ html.tl-on .tl-stage__label {
 		background: var(--tl-paper);
 		border-top: 1px solid var(--tl-ink);
 	}
+	/* Before story.js: only the first step is in the sheet, and the sheet is the copy
+	   box itself, so it has the height story.js will give .tl-sheetbg. */
+	html.tl-on .tl-story:not(.tl-live) .tl-step:not(:first-child) { display: none; }
+	html.tl-on .tl-story:not(.tl-live) .tl-sheetbg { display: none; }
+	html.tl-on .tl-story:not(.tl-live) .tl-copy { background: var(--tl-paper); border-top: 1px solid var(--tl-ink); }
 	html.tl-on .tl-step__meta { display: none; }
 	html.tl-on .tl-step__title { margin: 0 0 10px; font-size: clamp(27px, 7.6vw, 34px); line-height: 1.02; }
 	html.tl-on h1.tl-step__title { font-size: clamp(31px, 8.6vw, 40px); }

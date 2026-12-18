@@ -13,7 +13,9 @@
   "devDependencies": {
     "@fontsource-variable/schibsted-grotesk": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",
+    "esbuild": "^0.28.2",
     "gsap": "^3.15.1",
+    "lighthouse": "^13.9.0",
     "playwright": "^1.65.2"
   },
   "private": true

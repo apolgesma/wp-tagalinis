@@ -1,5 +1,5 @@
 {
-	"version": "0.3.0",
+	"version": "0.4.0",
 	"preload": [
 		"fonts/schibsted-grotesk/schibsted-grotesk-latin-wght-normal.woff2",
 		"fonts/ibm-plex-mono/ibm-plex-mono-latin-400-normal.woff2"
@@ -11,10 +11,10 @@
 	],
 	"scripts": [
 		{ "handle": "tagalinis-main", "src": "js/main.js", "scope": "all" },
-		{ "handle": "gsap", "src": "vendor/gsap/gsap.min.js", "scope": "front" },
-		{ "handle": "gsap-scrolltrigger", "src": "vendor/gsap/ScrollTrigger.min.js", "scope": "front", "deps": [ "gsap" ] },
-		{ "handle": "gsap-scrollto", "src": "vendor/gsap/ScrollToPlugin.min.js", "scope": "front", "deps": [ "gsap" ] },
-		{ "handle": "tagalinis-story", "src": "js/story.js", "scope": "front", "deps": [ "gsap", "gsap-scrolltrigger", "gsap-scrollto" ] },
+		{ "handle": "gsap", "src": "vendor/gsap/gsap.min.js", "scope": "front", "load": "interaction" },
+		{ "handle": "gsap-scrolltrigger", "src": "vendor/gsap/ScrollTrigger.min.js", "scope": "front", "load": "interaction", "deps": [ "gsap" ] },
+		{ "handle": "gsap-scrollto", "src": "vendor/gsap/ScrollToPlugin.min.js", "scope": "front", "load": "interaction", "deps": [ "gsap" ] },
+		{ "handle": "tagalinis-story", "src": "js/story.js", "scope": "front", "load": "interaction", "deps": [ "gsap", "gsap-scrolltrigger", "gsap-scrollto" ] },
 		{ "handle": "tagalinis-sections", "src": "js/sections.js", "scope": "front", "deps": [ "tagalinis-main" ] }
 	]
 }

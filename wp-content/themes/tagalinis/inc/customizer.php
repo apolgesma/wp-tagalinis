@@ -1,6 +1,6 @@
 <?php
 /**
- * Customizer: business details, hero copy and the form recipient.
+ * Customizer: business details, hero copy, the search description and the form recipient.
  *
  * @package TagaLinis
  */
@@ -29,6 +29,7 @@ function tagalinis_customize_register( $wp_customize ) {
 		'form_email' => array( __( 'Send booking requests to', 'tagalinis' ), '', 'sanitize_email', 'email' ),
 		'hero_title' => array( __( 'Hero heading', 'tagalinis' ), __( 'Your apartment, cleaned room by room.', 'tagalinis' ), 'sanitize_text_field', 'text' ),
 		'hero_body'  => array( __( 'Hero text', 'tagalinis' ), '', 'sanitize_textarea_field', 'textarea' ),
+		'meta_description' => array( __( 'Search description', 'tagalinis' ), '', 'sanitize_textarea_field', 'textarea' ),
 	);
 
 	foreach ( $fields as $key => $f ) {
@@ -45,7 +46,7 @@ function tagalinis_customize_register( $wp_customize ) {
 				'label'       => $f[0],
 				'section'     => 'tagalinis_business',
 				'type'        => $f[3],
-				'description' => 'form_email' === $key ? __( 'Leave empty to use the site admin email.', 'tagalinis' ) : '',
+				'description' => 'form_email' === $key ? __( 'Leave empty to use the site admin email.', 'tagalinis' ) : ( 'meta_description' === $key ? __( 'The meta description search engines show for the homepage. Leave empty for the demo text.', 'tagalinis' ) : '' ),
 			)
 		);
 	}

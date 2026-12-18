@@ -24,6 +24,7 @@ for (const s of [{ name: 'desktop', w: 1440, h: 900 }, { name: 'mobile', w: 390,
 	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 	page.on('pageerror', (e) => errors.push(e.message));
 	await page.goto(url, { waitUntil: 'networkidle' });
+	await page.mouse.move(3, 3); await page.waitForFunction(() => !document.documentElement.classList.contains('tl-on') || document.querySelector('.tl-live'), null, { timeout: 10000 }); // the story loads on the first interaction
 	await page.waitForTimeout(1200);
 	// Reveal everything so element shots are not caught mid-reveal.
 	await page.evaluate(() => document.querySelectorAll('.tl-rv').forEach((el) => el.classList.add('is-in')));
