@@ -122,7 +122,7 @@ All classes carry the `tl-` prefix. No styles target bare element classes such a
 
 ### WordPress theme
 
-1. Copy `wp-content/themes/tagalinis` into your site's `wp-content/themes/` folder. WordPress 6.4 or later and PHP 8.0 or later are needed; this was tested on WordPress 7.1.5 with PHP 8.3.
+1. Download [tagalinis-0.4.0.zip](https://github.com/apolgesma/wp-tagalinis/releases/download/v0.4.0/tagalinis-0.4.0.zip) from the [v0.4.0 release](https://github.com/apolgesma/wp-tagalinis/releases/tag/v0.4.0) and upload it under Appearance → Themes → Add New → Upload Theme. Or copy `wp-content/themes/tagalinis` into your site's `wp-content/themes/` folder. WordPress 6.4 or later and PHP 8.0 or later are needed; this was tested on WordPress 7.1.5 with PHP 8.3.
 2. Activate **TagaLinis** under Appearance → Themes.
 3. Settings → Reading: either "Your latest posts" or a static front page. `front-page.php` renders the homepage in both cases.
 4. Appearance → Customize → **TagaLinis business**: set the phone, email, base, hours, the address that receives booking requests (defaults to the admin email) and, optionally, the hero copy and the search description (the homepage's meta description).
