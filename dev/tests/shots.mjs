@@ -21,6 +21,7 @@ for (const s of sizes) {
 	page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 	page.on('pageerror', (e) => errors.push(e.message));
 	await page.goto(url, { waitUntil: 'networkidle' });
+	await page.mouse.move(3, 3); await page.waitForFunction(() => !document.documentElement.classList.contains('tl-on') || document.querySelector('.tl-live'), null, { timeout: 10000 }); // the story loads on the first interaction
 	await page.waitForTimeout(1800);
 	const st = await page.evaluate(() => {
 		const t = window.ScrollTrigger && ScrollTrigger.getAll()[0];

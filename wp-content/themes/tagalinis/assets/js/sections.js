@@ -461,7 +461,7 @@
 		};
 		window.addEventListener( 'scroll', onScroll, { passive: true } );
 		window.addEventListener( 'resize', onScroll );
-		check();
+		onScroll(); // First check on the next frame, not mid-load (it reads layout).
 	}
 
 	if ( quick && P ) {
@@ -539,22 +539,29 @@
 	}
 
 	/* ---------- Reveal once (motion only) ---------- */
+	// The observer's first report says where each block starts, without forcing a
+	// layout per element: blocks already on screen are left alone, the rest are hidden
+	// and fade in when they arrive.
 	if ( ! reduce.matches && 'IntersectionObserver' in window ) {
+		const seen = new WeakSet();
 		const io = new IntersectionObserver( ( entries ) => {
 			entries.forEach( ( en ) => {
+				const el = en.target;
+				if ( ! seen.has( el ) ) {
+					seen.add( el );
+					if ( en.boundingClientRect.top < window.innerHeight && en.boundingClientRect.bottom > 0 ) {
+						io.unobserve( el ); // Already on screen: leave it alone.
+					} else {
+						el.classList.add( 'tl-rv' );
+					}
+					return;
+				}
 				if ( en.isIntersecting ) {
-					en.target.classList.add( 'is-in' );
-					io.unobserve( en.target );
+					el.classList.add( 'is-in' );
+					io.unobserve( el );
 				}
 			} );
 		}, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 } );
-		$$( '[data-reveal]' ).forEach( ( el ) => {
-			const r = el.getBoundingClientRect();
-			if ( r.top < window.innerHeight && r.bottom > 0 ) {
-				return; // Already on screen: leave it alone.
-			}
-			el.classList.add( 'tl-rv' );
-			io.observe( el );
-		} );
+		$$( '[data-reveal]' ).forEach( ( el ) => io.observe( el ) );
 	}
 }() );

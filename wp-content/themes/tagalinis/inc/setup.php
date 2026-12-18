@@ -37,28 +37,49 @@ function tagalinis_setup() {
 add_action( 'after_setup_theme', 'tagalinis_setup' );
 
 /**
- * Demo site: ask search engines to stay away (robots.txt and a noindex meta).
+ * Search engines: the theme follows WordPress's own "Search engine visibility"
+ * setting (Settings → Reading). With "Discourage search engines" ticked, core sends
+ * noindex and a disallow-all robots.txt; this adds a note that the demo is fictional.
  *
  * @param string $output Robots.txt body.
+ * @param string $public The blog_public option.
  * @return string
  */
-function tagalinis_robots_txt( $output ) {
-	return "# Demo website with fictional content.\nUser-agent: *\nDisallow: /\n";
+function tagalinis_robots_txt( $output, $public = '1' ) {
+	return "# Demo website with fictional content.\n" . $output;
 }
-add_filter( 'robots_txt', 'tagalinis_robots_txt', 99 );
+add_filter( 'robots_txt', 'tagalinis_robots_txt', 99, 2 );
 
 /**
- * Noindex every page of the demo.
- *
- * @param array $robots Robots directives.
- * @return array
+ * Favicon: the brand mark, unless a Site Icon is set in the Customizer (core prints
+ * that one). Without any icon, browsers request /favicon.ico and log a 404.
  */
-function tagalinis_wp_robots( $robots ) {
-	$robots['noindex']  = true;
-	$robots['nofollow'] = true;
-	return $robots;
+function tagalinis_favicon() {
+	if ( function_exists( 'has_site_icon' ) && has_site_icon() ) {
+		return;
+	}
+	printf( '<link rel="icon" href="%s" type="image/svg+xml">' . "\n", esc_url( TAGALINIS_URI . '/assets/img/favicon.svg' ) );
 }
-add_filter( 'wp_robots', 'tagalinis_wp_robots' );
+add_action( 'wp_head', 'tagalinis_favicon', 3 );
+
+/**
+ * Meta description: the page's excerpt on singular views, otherwise a summary of
+ * the site (the tagline, or the theme's description of the demo).
+ */
+function tagalinis_meta_description() {
+	$text = '';
+	if ( ! is_front_page() && is_singular() ) {
+		$text = has_excerpt() ? get_the_excerpt() : wp_trim_words( wp_strip_all_tags( strip_shortcodes( get_post_field( 'post_content', get_queried_object_id() ) ) ), 30, '…' );
+	}
+	if ( '' === trim( $text ) ) {
+		$text = tagalinis_opt( 'meta_description', __( 'TagaLinis is a fictional New York home-cleaning service, shown room by room: a crew of two, flat prices by apartment size, and a booking form. A demo WordPress theme with sample content.', 'tagalinis' ) );
+	}
+	$text = (string) apply_filters( 'tagalinis_meta_description', $text );
+	if ( '' !== trim( $text ) ) {
+		printf( '<meta name="description" content="%s">' . "\n", esc_attr( wp_strip_all_tags( $text ) ) );
+	}
+}
+add_action( 'wp_head', 'tagalinis_meta_description', 2 );
 
 /**
  * Document title for the front page.

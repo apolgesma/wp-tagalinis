@@ -9,6 +9,7 @@
 !/dev/
 /dev/node_modules/
 /dev/shots/
+/dev/lighthouse-reports/
 !/screenshots/
 !/PLAN.md
 !/README.md

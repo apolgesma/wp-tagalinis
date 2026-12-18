@@ -1,6 +1,8 @@
 # TagaLinis: a homepage for a fictional NYC home-cleaning business
 
-A demo WordPress theme and a static preview of the same pages. **TagaLinis is fictional.** The business, founder, crew, reviews, prices, figures, addresses and drawings are all samples. Every piece of sample content is labelled on the page, and the footer carries a disclaimer. The phone number is in the 555 fiction range, and the email uses the reserved `.example` domain. `robots.txt` disallows everything, and every page sends `noindex, nofollow`.
+A demo WordPress theme and a static preview of the same pages. **TagaLinis is fictional.** The business, founder, crew, reviews, prices, figures, addresses and drawings are all samples. Every piece of sample content is labelled on the page, and the footer carries a disclaimer. The phone number is in the 555 fiction range, and the email uses the reserved `.example` domain.
+
+**Search engines.** The theme follows WordPress's own setting, Settings → Reading → "Search engine visibility". With "Discourage search engines" ticked, every page sends `noindex, nofollow` and `robots.txt` disallows everything. The static preview is indexable unless it is built with `TL_NOINDEX=1` (see [Static preview](#static-preview)). Either way, `robots.txt` starts with a note that the content is fictional.
 
 The main conversion is **booking a clean**. The cobalt accent (`#2446D6`) is used only for booking and quote actions.
 
@@ -46,6 +48,7 @@ The main conversion is **booking a clean**. The cobalt accent (`#2446D6`) is use
   - Anchor links scroll smoothly and land the section just under the fixed header, then move focus to it.
   - The mobile menu traps focus, closes on Esc, and returns focus to the button.
 - **Story:** pinned and scrubbed with GSAP ScrollTrigger.
+  - GSAP and `story.js` load on the visitor's first interaction (a touch, wheel, key, pointer move, focus or scroll), and are prefetched once the page has loaded. Until then the hero shows the first step over the flat floor plan, and the plan fades into the 3D cutaway when the story starts. An anchor jump that is itself the first interaction waits until the story is pinned. To load the story with the page instead, add `add_filter( 'tagalinis_story_on_interaction', '__return_false' );`.
   - It snaps to the nearest state, and the rail is clickable and keyboard-operable.
   - Without JavaScript, or with reduced motion, it becomes a static illustrated sequence.
 - **Calculator:**
@@ -79,12 +82,12 @@ wp-content/themes/tagalinis/
 ├── index.php, page.php, search.php, 404.php
 ├── screenshot.png           1200×900
 ├── inc/
-│   ├── setup.php            theme supports, menus, robots.txt + noindex, title
-│   ├── assets.php           enqueues from assets/manifest.json; front-only files on the front page only
+│   ├── setup.php            theme supports, menus, robots.txt note, favicon, meta description, title
+│   ├── assets.php           assets/manifest.json: inlined CSS, deferred JS, the story's interaction loader
 │   ├── template-tags.php    small helpers (anchor links, money, sample tag)
 │   ├── content-data.php     business details, the pricing model, demo services/reviews/FAQ, form whitelists
 │   ├── cpt.php              Service and Review post types, with demo fallbacks
-│   ├── customizer.php       phone, email, base, hours, form recipient, hero copy
+│   ├── customizer.php       phone, email, base, hours, form recipient, hero copy, search description
 │   ├── form.php             booking request handler (wp_mail, nonce, honeypot, validation)
 │   ├── drawings.php         before/after line drawings and the shade card
 │   └── story-data.php       story states, walls, people paths
@@ -92,21 +95,24 @@ wp-content/themes/tagalinis/
 ├── template-parts/sections/ quote, services, results, why, founder, reviews, pricing, faq, book, map, sticky
 └── assets/
     ├── manifest.json        the single asset list, shared with the static renderer
-    ├── css/                 base.css (all pages), story.css + sections.css (front page)
-    ├── js/                  main.js (all pages), story.js + sections.js (front page)
+    ├── css/                 base.css (all pages), story.css + sections.css (front page), each with a .min.css
+    ├── js/                  main.js (all pages), story.js + sections.js (front page), each with a .min.js
+    ├── img/favicon.svg      the brand mark, used when no Site Icon is set
     ├── fonts/               self-hosted woff2 + OFL licences
     └── vendor/gsap/         GSAP 3.15.1 + licence
 
 dev/                         tooling (not part of the theme)
 ├── scripts/vendor.mjs       copies GSAP and the fonts (with licences) into the theme
+├── scripts/minify.mjs       writes the .min.css / .min.js files (esbuild); build.mjs runs it
 ├── scripts/build.mjs        renders and verifies the static preview into dist/
-├── scripts/serve.mjs        tiny local server for dist/
+├── scripts/serve.mjs        local server for dist/, with brotli/gzip and cache headers like a real host
+├── scripts/lighthouse.mjs   Lighthouse 13, every category including Agentic Browsing
 ├── scripts/deliverable-shots.mjs
 ├── static/render.php        runs the real theme templates with minimal WP stubs
 ├── mu-plugins/              dev-only mail logger (see below)
 └── tests/                   story, sections, pages and the full runner (run.mjs)
 
-dist/                        static preview output (index.html, 404.html, assets/, robots.txt)
+dist/                        static preview output (index.html, 404.html, assets/, robots.txt, _headers)
 screenshots/                 deliverable screenshots
 ```
 
@@ -119,9 +125,35 @@ All classes carry the `tl-` prefix. No styles target bare element classes such a
 1. Copy `wp-content/themes/tagalinis` into your site's `wp-content/themes/` folder. WordPress 6.4 or later and PHP 8.0 or later are needed; this was tested on WordPress 7.1.5 with PHP 8.3.
 2. Activate **TagaLinis** under Appearance → Themes.
 3. Settings → Reading: either "Your latest posts" or a static front page. `front-page.php` renders the homepage in both cases.
-4. Appearance → Customize → **TagaLinis business**: set the phone, email, base, hours, the address that receives booking requests (defaults to the admin email) and, optionally, the hero copy.
+4. Appearance → Customize → **TagaLinis business**: set the phone, email, base, hours, the address that receives booking requests (defaults to the admin email) and, optionally, the hero copy and the search description (the homepage's meta description).
 5. Optional: add **Services** and **Reviews** under their admin menus. When at least one is published, it replaces the demo set, and the "Sample" labels disappear for that section.
 6. Optional: assign menus to **Primary navigation** and **Footer navigation**. Without menus, the theme uses its own section links.
+7. Settings → Reading → "Search engine visibility": leave it unticked for the page to be indexable (Lighthouse's SEO score needs that), or tick it to keep the demo out of search results.
+
+#### Performance
+
+The theme inlines its own CSS (about 60 KB minified, about 11 KB compressed), so the page has no render-blocking requests. It serves the `.min` files unless `SCRIPT_DEBUG` is on. After editing any CSS or JS in `assets/css` or `assets/js`, run `cd dev && node scripts/minify.mjs` (the static build runs it for you). To link the stylesheets instead of inlining them, add `add_filter( 'tagalinis_inline_css', '__return_false' );`.
+
+On the front page the theme drops WordPress's block library, global styles and classic-theme styles, because the homepage renders no block content. It also removes the emoji loader on every page.
+
+Two things are up to the server, and Lighthouse expects both:
+- **HTTPS**, with HTTP redirecting to it.
+- **Compression.** Without gzip or brotli the homepage HTML is about 200 KB instead of about 31 KB, and mobile Performance drops well below 100.
+
+On Apache, with `mod_deflate`, `mod_expires` and `mod_headers` enabled:
+
+```apache
+<IfModule mod_deflate.c>
+	AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml text/plain
+</IfModule>
+<IfModule mod_expires.c>
+	ExpiresActive On
+	ExpiresByType text/css "access plus 1 week"
+	ExpiresByType text/javascript "access plus 1 week"
+	ExpiresByType application/javascript "access plus 1 week"
+	ExpiresByType image/svg+xml "access plus 1 week"
+	ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
 
 ### Static preview
 
@@ -129,11 +161,11 @@ All classes carry the `tl-` prefix. No styles target bare element classes such a
 cd dev
 npm install
 npm run vendor          # only if assets/vendor or assets/fonts are missing
-node scripts/build.mjs  # writes ../dist and verifies it
+node scripts/build.mjs  # minifies, writes ../dist and verifies it
 node scripts/serve.mjs  # http://127.0.0.1:4173/
 ```
 
-`dist/` can be hosted on any static host. `404.html` uses root-based links, because static hosts serve it at any URL. If the site lives under a sub-path, build with `TL_BASE=/your-path/ node scripts/build.mjs`.
+`dist/` can be hosted on any static host. Serve it over HTTPS with compression on, as most static hosts do. `dist/_headers` sets cache and security headers on Netlify and Cloudflare Pages. To keep the preview out of search results, build with `TL_NOINDEX=1 node scripts/build.mjs`, which adds `noindex` to every page and a disallow-all `robots.txt`. `404.html` uses root-based links, because static hosts serve it at any URL. If the site lives under a sub-path, build with `TL_BASE=/your-path/ node scripts/build.mjs`.
 
 ### GitHub
 
@@ -187,16 +219,16 @@ The form posts to `admin-post.php` (`action=tagalinis_request`), so it works wit
 
 Run everything with `cd dev && npm test`. It needs Laragon serving `http://tagalinis.test/`, plus the dev mail logger for the end-to-end form test.
 
-Last full run (5 December 2026, Windows, Chromium 1.65 through Playwright, WordPress 7.1.5, PHP 8.3), with no failures:
+Last full run (18 December 2026, Windows, Chromium through Playwright 1.65, WordPress 7.1.5, PHP 8.3), with no failures:
 
 | Check | Result |
 |---|---|
 | `php -l` on every PHP file (theme, renderer, mu-plugin) | 32 files OK |
-| Static build: links, assets, anchors, CSS `url()` references, duplicate IDs, one `h1`, `noindex`, disclaimer | verified |
-| Scroll story, WordPress: 5 viewports, every state, snapping, fast flicks, reverse scrolling, rail click and keys, grain, reduced motion, no-JS | 197 / 197 |
-| Sections, WordPress: desktop 1440×900 and mobile 390×844 | 174 / 174 |
+| Static build: links, assets, anchors, CSS `url()` references (files and inlined CSS), duplicate IDs, one `h1`, indexable, meta description, no render-blocking stylesheet, `.min` files present, disclaimer | verified |
+| Scroll story, WordPress: no GSAP before the first interaction, the first step over the flat plan, then 5 viewports, every state, snapping, fast flicks, reverse scrolling, rail click and keys, grain, reduced motion (GSAP never loads), no-JS | 207 / 207 |
+| Sections, WordPress: desktop 1440×900 and mobile 390×844 (on desktop the first interaction is a nav click, which must still land under the header) | 174 / 174 |
 | Inner pages, WordPress: search, 404, widths 320/768/1024/1280, menu back to homepage sections | 34 / 34 |
-| Scroll story, static preview | 197 / 197 |
+| Scroll story, static preview | 207 / 207 |
 | Sections, static preview (demo form) | 163 / 163 |
 | Inner pages, static preview | 26 / 26 |
 
@@ -223,6 +255,23 @@ Server tests (`fetch` against `admin-post.php`):
 - Unknown checkbox values are dropped.
 - Script in the name field is escaped.
 
+### Lighthouse
+
+Run with `cd dev && node scripts/lighthouse.mjs <url> [--desktop]`. It runs every category, including Agentic Browsing, and writes HTML and JSON reports to `dev/lighthouse-reports/`. Chrome is launched through Playwright: on this Windows machine a Chrome started by `chrome-launcher` reported compressed responses as uncompressed, which skewed the mobile simulation.
+
+Results on 18 December 2026 with Lighthouse 13.9.0. "Agentic" is the Agentic Browsing category. Its WebMCP, `llms.txt` and agent-resource checks don't apply to this site, so it scores 2 checks: the agent accessibility tree and CLS.
+
+| Homepage | Performance | Accessibility | Best practices | SEO | Agentic |
+|---|---|---|---|---|---|
+| Static preview (`serve.mjs`), mobile | 100 | 100 | 100 | 100 | 2/2 |
+| Static preview (`serve.mjs`), desktop | 100 | 100 | 100 | 100 | 2/2 |
+| WordPress, mobile | 100 | 100 | 100 | 100 | 2/2 |
+| WordPress, desktop | 100 | 100 | 100 | 100 | 2/2 |
+
+- On mobile, three more runs of the static preview each scored 100 in every category: FCP and LCP 0.9 s, TBT 0–50 ms, CLS 0, Speed Index 1.0–1.1 s.
+- WordPress was measured with "Search engine visibility" allowed, through a local proxy that adds brotli compression in front of Laragon's Apache. Laragon serves this site without compression, and its `https://tagalinis.test` vhost points at a different project. With Apache as it is, mobile Performance is about 94: Speed Index suffers from the uncompressed 200 KB HTML.
+- Only the homepage was measured.
+
 In WordPress with `WP_DEBUG` and `WP_DEBUG_LOG` on, the front page and search returned 200, an unknown URL returned 404, and no `debug.log` was written (no PHP warnings or notices).
 
 ### Not verified
@@ -231,7 +280,8 @@ In WordPress with `WP_DEBUG` and `WP_DEBUG_LOG` on, the front page and search re
 - **Screen readers.** The structure was checked in code (labels, roles, `aria-*`, focus order, focus traps), but no screen reader was run.
 - **Real email delivery.** Mail was captured by the dev logger, not sent through SMTP.
 - **WordPress features beyond the defaults.** Custom menus, a custom logo, published Service and Review posts, translations and the Customizer preview were not exercised in the browser.
-- **Performance budgets and Lighthouse scores** were not measured. The page loads about 470 KB of theme assets, uncompressed, including fonts and GSAP.
+- **Lighthouse on a live host.** Scores were measured locally (see [Lighthouse](#lighthouse)), not on a public HTTPS host or with PageSpeed Insights, whose machines can be slower. Inner pages were not measured.
+- **Field data.** On phones, building the story on the first touch takes a moment of main-thread work, and a first swipe can stutter while it does. That was not measured on real devices.
 - **Real-world accuracy.** The map is schematic and not to scale. The prices, times and policies are samples.
 
 ## Screenshots

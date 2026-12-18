@@ -565,6 +565,13 @@
 
 		root.classList.add( 'tl-live' );
 		onUpdate();
+		// Anchor jumps that waited for the story (main.js) go once the pin is measured:
+		// a refresh restores the scroll position, so it would cancel a jump started sooner.
+		const announce = () => {
+			ScrollTrigger.removeEventListener( 'refresh', announce );
+			document.dispatchEvent( new CustomEvent( 'tagalinis:story-live' ) );
+		};
+		ScrollTrigger.addEventListener( 'refresh', announce );
 
 		return () => {
 			root.removeEventListener( 'click', onGoto );
@@ -572,6 +579,7 @@
 			copy.removeEventListener( 'mouseover', onHover );
 			copy.removeEventListener( 'mouseleave', onHover );
 			ScrollTrigger.removeEventListener( 'refresh', onRefresh );
+			ScrollTrigger.removeEventListener( 'refresh', announce );
 			root.classList.remove( 'tl-live' );
 			delete root.dataset.step;
 			wallsG.textContent = '';
